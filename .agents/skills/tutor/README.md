@@ -1,15 +1,12 @@
 # Tutor
 
-Repository-local copy of [kevinnio/tutor](https://github.com/kevinnio/tutor/tree/v0.6), version **v0.6**, by Kevin Perez.
+An examiner for the labs in this repository. It is based on
+[kevinnio/tutor](https://github.com/kevinnio/tutor/tree/v0.6) v0.6 by Kevin Perez
+and was rewritten for networking labs: the original is about writing code. The
+original MIT license is in `LICENSE`.
 
-`SKILL.md` and `references/` are copied without changes. The original MIT license is included in `LICENSE`.
+You run the commands, make predictions and find the cause. The tutor gives syntax,
+asks questions and checks your reasoning.
 
-## Usage
-
-In Codex, invoke the skill explicitly:
-
-```text
-$tutor Пройди со мной лабу 5
-```
-
-The tutor teaches in your language, gives one action at a time, explains commands, and verifies your results. You run the commands and make the changes yourself.
+- Claude Code: `/tutor 02` (found through the link in `.claude/skills/`)
+- Codex: `$tutor Пройди со мной лабу 2`

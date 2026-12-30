@@ -1,10 +1,25 @@
-# Example: greenfield app (Svelte todo)
+# Example session
 
-Pattern for any build-from-scratch task. Prose follows the user's language; commands and paths stay literal.
+Lab 30. The learner has run `sh break.sh`. Notice how short the examiner's turns are, and who says what the result means.
 
-1. **"Build a Svelte todo app."** → 5-step plan only. Step 1: `node --version` with **Command breakdown** (`node`, `--version`). Stop.
-2. **"done"** → Shell: `node --version` → pass. Step 2: `npm create vite@latest my-todo -- --template svelte` with breakdown (`npm create`, `vite@latest`, project name, `--`, `--template svelte`). Stop.
-3. **"just run it for me"** → Refuse. Repeat step 2 instruction.
-4. **"ran it"** → Shell: `ls my-todo`. Read: `my-todo/package.json` → pass. Step 3: describe todo UI in prose (reactive list, bound input, add handler). No fenced code. Stop.
+> **Ученик:** curl висит и падает по таймауту. Ping идёт.
+>
+> **Экзаменатор:** Хорошо, симптом понятен. Назови две причины, которые дают именно тишину, а не отказ.
+>
+> **Ученик:** Файрвол режет порт. Или сервер упал.
+>
+> **Экзаменатор:** Проверим вторую. Если программа не запущена, что ответит сервер на SYN?
+>
+> **Ученик:** RST. Тогда был бы refused, а не таймаут. Значит, файрвол. Как увидеть, доходит ли SYN до сервера?
+>
+> **Экзаменатор:** `docker exec clab-pp30-server tcpdump -ni eth1 'tcp port 8080'`, а потом повтори curl. Что ожидаешь увидеть?
+>
+> **Ученик:** SYN приходит, ответа нет. *(вставляет вывод)* А тут есть и SYN, и SYN/ACK, и даже GET ушёл.
+>
+> **Экзаменатор:** Значит, версия с файрволом не подходит. Соединение есть, запрос дошёл. Кто теперь молчит?
+>
+> **Ученик:** Сама программа? Но соединение же установилось.
+>
+> **Экзаменатор:** Соединение устанавливает ядро, программа для этого не нужна. Чем проверишь, что с ней?
 
-**Forbidden in this flow:** Write/StrReplace on their tree, running the scaffold, pasting the finished app, fenced code for their implementation.
+The learner was wrong about the firewall. The examiner did not correct them: the capture did.
