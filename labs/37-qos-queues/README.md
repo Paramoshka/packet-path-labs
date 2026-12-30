@@ -9,10 +9,33 @@ Prerequisites: lab 31.
 
 ## Packet path
 
+<details>
+<summary>Animation. It gives answers away: make your predictions first.</summary>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="packet-path.dark.svg">
   <img alt="Animation: under HTB 10mbit on r1 eth2, pfifo queues ping behind iperf3 bulk (high latency); swapping to fq_codel keeps ping fast at the same rate." src="packet-path.light.svg">
 </picture>
+
+</details>
+
+## Predict first
+
+Write down your answers before you run anything, then check them in the lab.
+
+1. The queue holds 1000 full packets and drains at 10 Mbit/s. How long does the
+   last one wait?
+2. Does fq_codel make the transfer faster?
+3. You mark packets with DSCP and change nothing else. Do they go first?
+
+<details>
+<summary>Answers</summary>
+
+1. About 1.2 seconds. 1000 x 1500 x 8 bits divided by 10 million.
+2. No. The speed limit is the same. It keeps the waiting time short.
+3. No. A mark does nothing until a queue or a filter uses it.
+
+</details>
 
 ## Experiments
 
@@ -38,6 +61,22 @@ A lower drop count alone does not prove a better queue. Do not expect physical
 NIC performance from a virtual topology. HTB/fq_codel require host kernel support.
 
 Reference: [tc](https://www.man7.org/linux/man-pages/man8/tc.8.html).
+
+## Break it
+
+The lab works when with a running iperf3 transfer the speed is 5-12 Mbit/s and
+ping stays below 50 ms.
+
+`break.sh` first builds experiment 3: 10 Mbit/s with fq_codel.
+
+```sh
+sh break.sh          # break something at random, without telling you what
+sh break.sh check    # does it work again?
+sh break.sh reveal   # spoiler: the cause and one way to fix it
+```
+
+There are 4 faults. They do not repeat within one deployment until you have
+seen them all. Say what you expect to see before each test.
 
 ## Lifecycle
 

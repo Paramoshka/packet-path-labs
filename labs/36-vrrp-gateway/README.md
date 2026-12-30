@@ -12,10 +12,34 @@ With both healthy, gw1's priority 150 beats gw2's 100.
 
 ## Packet path
 
+<details>
+<summary>Animation. It gives answers away: make your predictions first.</summary>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="packet-path.dark.svg">
   <img alt="Animation: traffic flows via MASTER gw1, keepalived stops, gw2 takes both VIPs with gratuitous ARP, traffic recovers, then gw1 preempts" src="packet-path.light.svg">
 </picture>
+
+</details>
+
+## Predict first
+
+Write down your answers before you run anything, then check them in the lab.
+
+1. gw1 fails. What changes on the client?
+2. gw1 comes back. Who has the virtual addresses?
+3. Do open TCP connections survive the move?
+
+<details>
+<summary>Answers</summary>
+
+1. Its route stays the same. Only the MAC behind 10.36.0.1 changes, and gw2
+   announces it.
+2. gw1 again. It has the higher priority and takes them back.
+3. Here yes, because the gateways only route. With NAT they would break, since
+   gw2 does not know the translations.
+
+</details>
 
 ## Experiments
 
@@ -40,6 +64,20 @@ VIPs move, the backup forwards real traffic, and recovery/preemption behaves
 as configured. Keepalived syntax: `keepalived --config-test -f /etc/lab/keepalived.conf`.
 
 Reference: [Keepalived VRRP configuration](https://www.keepalived.org/documentation/keepalived-conf/).
+
+## Break it
+
+The lab works when both virtual addresses are on gw1 only, keepalived runs on
+gw2, both hosts use the virtual gateway, and the client pings the server.
+
+```sh
+sh break.sh          # break something at random, without telling you what
+sh break.sh check    # does it work again?
+sh break.sh reveal   # spoiler: the cause and one way to fix it
+```
+
+There are 4 faults. They do not repeat within one deployment until you have
+seen them all. Say what you expect to see before each test.
 
 ## Lifecycle
 

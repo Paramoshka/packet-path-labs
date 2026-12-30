@@ -1,6 +1,7 @@
 # Instructor notes — spoilers
 
-Deploy a fresh pp39 and check the working baseline before each scenario. The
+`sh break.sh` picks a scenario at random, `sh break.sh A` installs a chosen one
+and `sh break.sh reveal` prints the answer. The
 fault script targets only fixed pp39 containers; it does not touch host networking.
 Choose a scenario without naming its cause. Learner should inspect evidence
 before changing state. Runtime changes are discarded by destroy/deploy.

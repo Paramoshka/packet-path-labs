@@ -14,10 +14,34 @@ The isolated documentation prefixes are never connected to real BGP neighbors.
 
 ## Packet path
 
+<details>
+<summary>Animation. It gives answers away: make your predictions first.</summary>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="packet-path.dark.svg">
   <img alt="Animation: customer leaks provider prefix 198.51.100.0/24 to up2; prefix-list denies it, maximum-prefix 1 shuts the session; OWN-ONLY export restores it." src="packet-path.light.svg">
 </picture>
+
+</details>
+
+## Predict first
+
+Write down your answers before you run anything, then check them in the lab.
+
+1. Which prefixes should up2 get from the customer, and why not all?
+2. The limit is `maximum-prefix 100` and the customer leaks one wrong prefix.
+   Does the limit help?
+3. RPKI checks which AS may originate a prefix. Does it catch this leak?
+
+<details>
+<summary>Answers</summary>
+
+1. Only 203.0.113.0/24. Otherwise the customer carries traffic between its two
+   providers.
+2. No. It counts prefixes, it does not check them.
+3. No. The origin AS is still correct. Only the path is wrong.
+
+</details>
 
 ## Experiments
 
@@ -45,6 +69,20 @@ origin validation alone would not identify every route leak: a leak can retain
 an authorized origin AS. RPKI infrastructure is outside this lab.
 
 Reference: [FRR BGP](https://docs.frrouting.org/en/stable-10.7/bgp.html).
+
+## Break it
+
+The lab works when up2 has 203.0.113.0/24 and does not have 198.51.100.0/24, and
+the customer has 198.51.100.0/24.
+
+```sh
+sh break.sh          # break something at random, without telling you what
+sh break.sh check    # does it work again?
+sh break.sh reveal   # spoiler: the cause and one way to fix it
+```
+
+There are 4 faults. They do not repeat within one deployment until you have
+seen them all. Say what you expect to see before each test.
 
 ## Lifecycle
 

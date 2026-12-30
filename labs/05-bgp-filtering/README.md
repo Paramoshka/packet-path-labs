@@ -10,10 +10,34 @@ AS65001 r1 ---- AS65002 r2 ---- AS65003 r3
 
 ## Packet path
 
+<details>
+<summary>Animation. It gives answers away: make your predictions first.</summary>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="packet-path.dark.svg">
   <img alt="Animation: r3 sends two prefixes; r2's FILTER-TO-R1 exports only 3.3.3.3/32 to r1. Ping to it succeeds; traffic to 33.33.33.33/32 drops, no route." src="packet-path.light.svg">
 </picture>
+
+</details>
+
+## Predict first
+
+Write down your answers before you run anything, then check them in the lab.
+
+1. Which routes of r3 does r1 have? And r2?
+2. Does r1 have 2.2.2.2/32?
+3. You permit one more prefix. Does the BGP session restart?
+
+<details>
+<summary>Answers</summary>
+
+1. r1 has only 3.3.3.3/32. r2 has both prefixes, because the filter works on the
+   way from r2 to r1.
+2. No. The filter permits one prefix, everything else is dropped, including the
+   routes of r2 itself.
+3. No. r2 just sends one more update.
+
+</details>
 
 ## Run
 
@@ -76,3 +100,20 @@ commands, edit `configs/r*.conf` on the host to preserve selected changes, then
 destroy/deploy the lab to verify them. Redeployment otherwise restores this baseline.
 
 Reference: [FRR BGP policies](https://docs.frrouting.org/en/stable-10.7/bgp.html).
+
+## Break it
+
+The lab works when r1 reaches 3.3.3.3 from 1.1.1.1 and does not have
+33.33.33.33/32.
+
+```sh
+sh break.sh          # break something at random, without telling you what
+sh break.sh check    # does it work again?
+sh break.sh reveal   # spoiler: the cause and one way to fix it
+```
+
+There are 5 faults. They do not repeat within one deployment until you have
+seen them all. Say what you expect to see before each test.
+
+You are done when you have found every fault without `reveal` and can explain
+on which router you looked first, and why.

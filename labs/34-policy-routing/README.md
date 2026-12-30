@@ -14,10 +14,33 @@ route is modified. Reverse-path filtering starts disabled in these containers.
 
 ## Packet path
 
+<details>
+<summary>Animation. It gives answers away: make your predictions first.</summary>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="packet-path.dark.svg">
   <img alt="Animation: source rules route pings from 10.34.1.2 via isp1 and 10.34.2.2 via isp2; an asymmetric reply via isp2 fails strict rp_filter but passes loose mode." src="packet-path.light.svg">
 </picture>
+
+</details>
+
+## Predict first
+
+Write down your answers before you run anything, then check them in the lab.
+
+1. Before you add any rules: through which interface does `ping -I 10.34.2.2
+   198.18.0.1` leave?
+2. Strict rp_filter drops a reply on eth2. Do you still see it in tcpdump?
+3. Two rules match the same packet. Which one is used?
+
+<details>
+<summary>Answers</summary>
+
+1. Through eth1. A normal route looks only at the destination.
+2. Yes. tcpdump sees the packet before the check drops it.
+3. The one with the lower priority number, if its table has a route.
+
+</details>
 
 ## Experiments
 
@@ -43,6 +66,22 @@ reverse-path validation rejects the asymmetric reply and how loose validation
 changes that check. Restore with destroy/deploy.
 
 Reference: [Linux IP sysctls](https://docs.kernel.org/networking/ip-sysctl.html).
+
+## Break it
+
+The lab works when 10.34.1.2 reaches 198.18.0.1 through eth1, and 10.34.2.2
+reaches it through eth2.
+
+`break.sh` first builds the finished state of experiment 2.
+
+```sh
+sh break.sh          # break something at random, without telling you what
+sh break.sh check    # does it work again?
+sh break.sh reveal   # spoiler: the cause and one way to fix it
+```
+
+There are 4 faults. They do not repeat within one deployment until you have
+seen them all. Say what you expect to see before each test.
 
 ## Lifecycle
 

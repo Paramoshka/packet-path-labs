@@ -12,10 +12,35 @@ This demonstrates forwarding/caching, not a complete root-to-TLD recursive walk.
 
 ## Packet path
 
+<details>
+<summary>Animation. It gives answers away: make your predictions first.</summary>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="packet-path.dark.svg">
   <img alt="Animation: dig app.lab.test misses the resolver cache and is forwarded to the auth server; a second query within the TTL is answered straight from cache." src="packet-path.light.svg">
 </picture>
+
+</details>
+
+## Predict first
+
+Write down your answers before you run anything, then check them in the lab.
+
+1. You ask for the same name twice within 30 seconds. Does auth see the second
+   question?
+2. auth stops right now. Does the client notice at once?
+3. `missing.lab.test` and an AAAA question for `app.lab.test` both give no
+   address. Is it the same answer?
+
+<details>
+<summary>Answers</summary>
+
+1. No. The resolver answers from its cache.
+2. Not if the answer is cached. It fails when the 30 seconds are over.
+3. No. The first is NXDOMAIN, the name does not exist. The second is NOERROR
+   without data: the name exists, this record does not.
+
+</details>
 
 ## Experiments
 
@@ -40,6 +65,20 @@ Config checks: `named-checkconf /etc/lab/named.conf` on both servers and
 `named-checkzone lab.test /etc/lab/lab.test.zone` on auth.
 
 Reference: [BIND documentation](https://bind9.readthedocs.io/en/stable/).
+
+## Break it
+
+The lab works when the client gets 192.0.2.80 for `app.lab.test` from the
+resolver, over UDP and over TCP.
+
+```sh
+sh break.sh          # break something at random, without telling you what
+sh break.sh check    # does it work again?
+sh break.sh reveal   # spoiler: the cause and one way to fix it
+```
+
+There are 4 faults. They do not repeat within one deployment until you have
+seen them all. Say what you expect to see before each test.
 
 ## Lifecycle
 

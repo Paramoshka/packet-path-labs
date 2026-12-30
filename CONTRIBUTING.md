@@ -14,6 +14,13 @@ For new labs, include topology, prerequisites, a working baseline (or an explici
 intentional failure), expected observations, bounded diagnostic commands and
 reset/persistence instructions. Keep data traffic off Docker's management eth0.
 
+Every lab also has a "Predict first" section with hidden answers, and a `break.sh`
+with at least three hidden faults. `break.sh` defines `healthy` (exactly what the
+README promises) and, per fault, `X_why`, `X_break` and `X_fix`; the rest lives in
+`scripts/fault-lib.sh`. Prefer faults that look alike but have different causes.
+Run `make test-breaks LAB=...` after changing a lab or its faults: it proves that
+every fault shows a symptom and every fix restores the lab.
+
 Run `make check` before committing. Runtime checks should use a fresh lab and
 record both positive and negative cases in `VALIDATION.md`; YAML validation
 alone is not evidence that routing or service behavior works. Never reuse or

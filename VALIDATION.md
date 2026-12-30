@@ -55,6 +55,23 @@ The table records executed assertions, not just successful container creation.
 | 38 | Restricted export, deliberate route leak, restrictive import, maximum-prefix shutdown and recovery |
 | 39 | Working DNS/HTTP; each of five injected faults causes expected failure; targeted repairs restore service |
 
+## Faults and baseline fixes: not yet run on real containers
+
+The faults in `labs/*/break.sh`, the "Predict first" answers and the baseline
+changes below were written from the configurations. They were checked for shell
+syntax, for node names and by running the engine against a stub, **not by
+deploying the labs**. Run `make test-breaks` (or `LAB=...` for one lab) and
+record the results here.
+
+| Lab | Baseline change | Reason |
+|---|---|---|
+| 06, 07, 18, 26, 28, 29 | `no bgp ebgp-requires-policy` | Same defect as lab 04 had: sessions come up, routes are discarded |
+| 23 | Routes to the lab networks instead of `add default` | Docker already installs a default route, so the command failed |
+| 13 | `replace default` instead of `add default` | Same reason |
+| 17 | Static routes between the client links | The reflector keeps the next hop, and nothing made it reachable |
+| 25, 26 | IPv6 forwarding enabled | r2 has to forward IPv6 |
+| 29 | IPv4 forwarding set explicitly | It depended on the Docker host |
+
 ## Limits
 
 Not every extended exercise is automated or executed. In particular: packet-by-

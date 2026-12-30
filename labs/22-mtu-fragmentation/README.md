@@ -10,10 +10,33 @@ h1 MTU1500 -- r1 -- MTU1200 -- h2
 
 ## Packet path
 
+<details>
+<summary>Animation. It gives answers away: make your predictions first.</summary>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="packet-path.dark.svg">
   <img alt="Animation: a 1428-byte DF packet dies at r1's 1200-byte link, ICMP frag-needed teaches h1 the path MTU, and a smaller 1128-byte packet gets through." src="packet-path.light.svg">
 </picture>
+
+</details>
+
+## Predict first
+
+Write down your answers before you run anything, then check them in the lab.
+
+1. h1 sends `ping -M do -s 1400`. What happens at r1?
+2. The same ping without DF. Who puts the pieces together?
+3. Somebody blocks these ICMP messages. What does a user see?
+
+<details>
+<summary>Answers</summary>
+
+1. The packet is 1428 bytes and the next link takes 1200. r1 drops it and sends
+   ICMP "Fragmentation needed" with the number 1200.
+2. h2, the final receiver. r1 only cuts.
+3. Ping and login work, large transfers hang. This is a PMTU black hole.
+
+</details>
 
 ## Run
 
@@ -55,3 +78,20 @@ Remove the exact rule with `iptables -D OUTPUT -p icmp --icmp-type fragmentation
 and repeat. Explain why permitting necessary ICMP fixes discovery, while an
 MSS clamp is a workaround rather than a repair of ICMP delivery.
 Destroy/deploy restores MTUs, addresses and firewall rules.
+
+## Break it
+
+The lab works when a 1100-byte DF ping passes, a 1400-byte ping without DF
+passes, and a 1400-byte ping with DF gets an answer that says `mtu 1200`.
+
+```sh
+sh break.sh          # break something at random, without telling you what
+sh break.sh check    # does it work again?
+sh break.sh reveal   # spoiler: the cause and one way to fix it
+```
+
+There are 4 faults. They do not repeat within one deployment until you have
+seen them all. Say what you expect to see before each test.
+
+You are done when you have found every fault without `reveal` and can explain
+why small packets passing says nothing about large ones.

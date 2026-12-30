@@ -12,10 +12,34 @@ never run these DHCP services on host interfaces or the management network.
 
 ## Packet path
 
+<details>
+<summary>Animation. It gives answers away: make your predictions first.</summary>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="packet-path.dark.svg">
   <img alt="Animation: DHCPDISCOVER broadcasts to the relay, which unicasts it to the server with giaddr 10.33.0.1; OFFER, REQUEST and ACK lease 10.33.0.100 to the client." src="packet-path.light.svg">
 </picture>
+
+</details>
+
+## Predict first
+
+Write down your answers before you run anything, then check them in the lab.
+
+1. Does the broadcast from the client reach the server?
+2. How does the server know which network the client is in?
+3. The relay program stops, but the router still forwards. Does a client with a
+   lease lose it?
+
+<details>
+<summary>Answers</summary>
+
+1. No. The relay receives it and sends its own unicast packet to the server.
+2. From giaddr, the address the relay writes into the request: 10.33.0.1.
+3. Not right away. It renews directly with the server, and that is normal routed
+   traffic. A new client gets nothing.
+
+</details>
 
 ## Experiments
 
@@ -42,6 +66,23 @@ which subnet the server selects from giaddr, and where gateway/DNS originate.
 A client that exits after obtaining a lease cannot demonstrate renewal.
 
 Reference: [dnsmasq manual](https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html).
+
+## Break it
+
+The lab works when the client gets a lease from 10.33.0.100-150, pings 10.33.1.2
+and resolves `server.lab.test`.
+
+`break.sh` and `break.sh check` request a new lease on the client. Stop your own
+`udhcpc` first.
+
+```sh
+sh break.sh          # break something at random, without telling you what
+sh break.sh check    # does it work again?
+sh break.sh reveal   # spoiler: the cause and one way to fix it
+```
+
+There are 5 faults. They do not repeat within one deployment until you have
+seen them all. Say what you expect to see before each test.
 
 ## Lifecycle
 

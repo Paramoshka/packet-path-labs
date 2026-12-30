@@ -15,10 +15,34 @@ container; never commit them. Destroy/deploy generates new keys.
 
 ## Packet path
 
+<details>
+<summary>Animation. It gives answers away: make your predictions first.</summary>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="packet-path.dark.svg">
   <img alt="Animation: h1's ICMP ping is encrypted at gw1 into WireGuard UDP/51820, crosses the WAN, decrypted at gw2 to h2; the reply returns through the tunnel." src="packet-path.light.svg">
 </picture>
+
+</details>
+
+## Predict first
+
+Write down your answers before you run anything, then check them in the lab.
+
+1. The peers are configured, but you added no routes. Does h1 reach h2?
+2. What do you see on the WAN link during a ping?
+3. What is AllowedIPs for?
+
+<details>
+<summary>Answers</summary>
+
+1. No. `wg set` does not add routes, so gw1 does not send the packets into wg0.
+2. Only UDP port 51820 between the gateways. The inner addresses are not
+   visible.
+3. Two things. When sending, it picks the peer for a destination. When
+   receiving, it limits which source addresses this peer may use.
+
+</details>
 
 ## Experiments
 
@@ -43,6 +67,21 @@ a capture on wg0 shows inner packets. Explain why a handshake alone does not
 prove correct routes or AllowedIPs.
 
 Reference: [WireGuard routing](https://www.wireguard.com/netns/).
+
+## Break it
+
+The lab works when h1 pings 10.35.2.10 and h2 pings 10.35.1.10.
+
+`break.sh` first finishes the tunnel (experiments 1-3).
+
+```sh
+sh break.sh          # break something at random, without telling you what
+sh break.sh check    # does it work again?
+sh break.sh reveal   # spoiler: the cause and one way to fix it
+```
+
+There are 5 faults. They do not repeat within one deployment until you have
+seen them all. Say what you expect to see before each test.
 
 ## Lifecycle
 

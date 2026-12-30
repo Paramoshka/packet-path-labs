@@ -37,6 +37,25 @@ make down LAB=04-ebgp-basics
 make list
 ```
 
+## How to study a lab
+
+You do not need to memorize commands. Ask for syntax whenever you like, but decide
+yourself **what you want to see** and what it would prove.
+
+1. **Predict.** Answer the questions in "Predict first" before you run anything.
+2. **Check.** Deploy the lab and compare. A wrong prediction is the useful part.
+3. **Break.** `sh break.sh` breaks something at random and does not say what.
+4. **Find.** Name the symptom and two possible causes. Then pick a test that tells
+   them apart, and say what you expect before you run it.
+5. **Explain.** Fix it, run `sh break.sh check`, and say why the other cause was wrong.
+
+The same from the repository root: `make break`, `make verify` and `make reveal`
+with `LAB=...`. `break.sh` contains the answers, so run it and do not read it.
+
+An AI assistant works well as an examiner. The `tutor` skill does that: it gives
+syntax, asks questions and checks your reasoning, but leaves the diagnosis to you.
+In Claude Code type `/tutor`, in Codex `$tutor`.
+
 ## Lab index
 
 | Directory | Topic |
@@ -85,6 +104,14 @@ make list
 
 Numbers are identifiers, not a requirement to complete every earlier lab first.
 
+- **Start here:** 01, 02, 20–23, 30–32, 34, 39. Useful for almost any backend,
+  DevOps or SRE work.
+- **Then BGP:** 04–06, 18, 38.
+- **When you need them:** 08, 14 and 16 for Kubernetes and data centers. Leave 17
+  and 25–29 until your work asks for them.
+
+By topic:
+
 - **Foundations:** 01–02 → 30 → 32–33 → 20–23 → 31 → 39.
 - **Routing and fabrics:** 03–10 → 11–19 → 24–29; add 38 after BGP policies.
 - **Linux operations:** 20–23 → 30–34 → 35–37 → 39.
@@ -108,7 +135,7 @@ runtime; exchange the new public keys after redeployment.
 
 ## Packet-path animations
 
-Lab READMEs embed a looping, theme-aware SVG animation of the lab's main
+Lab READMEs embed, under a spoiler, a looping, theme-aware SVG animation of the lab's main
 packet path: ARP resolution, TCP handshake, VXLAN encapsulation, gateway
 failover, ECMP hashing. The animations are illustrative, generated offline
 from an `animation.yml` scenario next to each topology with `make animations`
@@ -126,7 +153,8 @@ Advanced labs are starter designs rather than production reference architectures
 Run `make check` with Python 3 and PyYAML installed (`python3-yaml` on Debian/Ubuntu).
 It checks YAML (including duplicate keys), unique link endpoints and lab names,
 mounted source paths, index coverage, local README links and shell syntax.
-It does not deploy containers or prove protocol behavior. Runtime validation
+It does not deploy containers or prove protocol behavior. `make test-breaks`
+does: it deploys the labs and tries every fault and its fix. Runtime validation
 and its limitations are recorded in [VALIDATION.md](VALIDATION.md).
 
 The original 29 topology files were YAML-parsed during generation. The advanced EVPN/MPLS labs are intentionally experimental starter labs and were not runtime-deployed in the generation environment; MPLS additionally requires MPLS support in the host kernel.

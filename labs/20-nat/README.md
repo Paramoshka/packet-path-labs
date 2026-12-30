@@ -10,10 +10,32 @@ inside 10.0.0.10 -- NAT -- 198.51.100.2 outside
 
 ## Packet path
 
+<details>
+<summary>Animation. It gives answers away: make your predictions first.</summary>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="packet-path.dark.svg">
   <img alt="Animation: inside's ping is SNATed from 10.0.0.10 to 198.51.100.1 at the nat router; the reply matches conntrack ESTABLISHED and is un-NATed back." src="packet-path.light.svg">
 </picture>
+
+</details>
+
+## Predict first
+
+Write down your answers before you run anything, then check them in the lab.
+
+1. What source address does outside see?
+2. Which rule translates the reply back?
+3. Can outside start a connection to 10.0.0.10?
+
+<details>
+<summary>Answers</summary>
+
+1. 198.51.100.1, the address of the nat router.
+2. None. The router remembers the connection (conntrack) and does it by itself.
+3. No. It has no route to that address. You need DNAT for a published service.
+
+</details>
 
 ## Run
 
@@ -75,3 +97,19 @@ Do not masquerade all LAN traffic just to hide the return-path problem.
 
 Destroy/deploy restores the baseline, including removal of the nested namespace.
 Reference: [Netfilter connection tracking](https://conntrack-tools.netfilter.org/manual.html).
+
+## Break it
+
+The lab works when inside pings 198.51.100.2.
+
+```sh
+sh break.sh          # break something at random, without telling you what
+sh break.sh check    # does it work again?
+sh break.sh reveal   # spoiler: the cause and one way to fix it
+```
+
+There are 5 faults. They do not repeat within one deployment until you have
+seen them all. Say what you expect to see before each test.
+
+You are done when you have found every fault without `reveal` and can explain
+how one capture on each side of the router shows the kind of NAT problem.
