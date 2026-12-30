@@ -5,7 +5,7 @@ topology:
     blue:
       kind: linux
       image: "${LINUX_IMAGE:=ghcr.io/srl-labs/network-multitool:latest}"
-      exec: ["ip addr add 10.0.0.2/24 dev eth1", "ip route add default via 10.0.0.1"]
+      exec: ["ip addr add 10.0.0.2/24 dev eth1", "ip route replace default via 10.0.0.1"]
     r1:
       kind: linux
       image: "${LINUX_IMAGE:=ghcr.io/srl-labs/network-multitool:latest}"
@@ -22,7 +22,7 @@ topology:
     red:
       kind: linux
       image: "${LINUX_IMAGE:=ghcr.io/srl-labs/network-multitool:latest}"
-      exec: ["ip addr add 10.0.0.2/24 dev eth1", "ip route add default via 10.0.0.1"]
+      exec: ["ip addr add 10.0.0.2/24 dev eth1", "ip route replace default via 10.0.0.1"]
   links:
     - endpoints: ["blue:eth1", "r1:eth1"]
     - endpoints: ["red:eth1", "r1:eth2"]
